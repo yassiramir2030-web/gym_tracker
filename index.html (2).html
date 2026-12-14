@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الرياضي الشاملة | تتبع التغذية، الكافيين، والتمارين</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#090d16',
+                        darkcard: '#111827',
+                        darkborder: '#1f2937',
+                        neon: '#10b981',
+                        sportOrange: '#f97316',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #090d16;
+            color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+        /* حركة الحلقة الدائرية */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        /* إخفاء أسهم حقول الأرقام */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-8 selection:bg-emerald-500 selection:text-white">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="sticky top-0 z-30 bg-darkbg/90 backdrop-blur-md border-b border-gray-800/80">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                    <svg class="w-6 h-6 text-gray-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight flex items-center gap-2">
+                        <span>منصة الرياضي الشاملة</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PRO</span>
+                    </h1>
+                    <p id="currentDateDisplay" class="text-xs text-gray-400">اليوم</p>
+                </div>
+            </div>
+
+            <!-- شريط التنقل لأجهزة الكمبيوتر (Desktop Nav) -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-gray-900/90 p-1.5 rounded-xl border border-gray-800">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-gray-950">
+                    <span>لوحة القيادة</span>
+                </button>
+                <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                    <span>التغذية والماكروز</span>
+                </button>
+                <button onclick="switchTab('caffeine')" data-tab="caffeine" class="nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                    <span>الكافيين والماء</span>
+                </button>
+                <button onclick="switchTab('workouts')" data-tab="workouts" class="nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                    <span>التمارين والمؤقت</span>
+                </button>
+                <button onclick="switchTab('calculator')" data-tab="calculator" class="nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-gray-400 hover:text-white">
+                    <span>الحاسبة والوزن</span>
+                </button>
+            </nav>
+
+            <!-- أزرار سريعة في الهيدر -->
+            <div class="flex items-center gap-2">
+                <button onclick="shareDailySummary()" title="مشاركة ملخص اليوم" class="p-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-emerald-400 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                    </svg>
+                </button>
+                <button onclick="openBackupModal()" title="النسخ الاحتياطي وإدارة اليوم" class="p-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-orange-400 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط مؤقت الراحة المصغر العائم (يظهر عند تشغيل المؤقت أثناء التصفح في أي تبويب) -->
+    <div id="floatingTimerBar" class="hidden bg-orange-500/15 border-b border-orange-500/30 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-bold text-orange-400">
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
+                <span>مؤقت الراحة نشط:</span>
+                <span id="floatingTimerText" class="font-mono text-base text-white">01:30</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="switchTab('workouts')" class="px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 font-bold text-xs transition">عرض التمرين</button>
+                <button onclick="stopRestTimer()" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs transition">إيقاف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- =================================================================== -->
+        <!-- 1. تبويب لوحة القيادة اليومية (DASHBOARD) -->
+        <!-- =================================================================== -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+            
+            <!-- صف السعرات والماكروز -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- بطاقة السعرات الدائرية -->
+                <div class="lg:col-span-5 bg-darkcard rounded-2xl border border-gray-800 p-6 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="w-full flex items-center justify-between mb-4">
+                        <h2 class="font-extrabold text-base text-white">السعرات الحرارية</h2>
+                        <span id="goalTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">تضخيم نظيف</span>
+                    </div>
+
+                    <!-- الحلقة الدائرية SVG -->
+                    <div class="relative w-48 h-48 flex items-center justify-center my-2">
+                        <svg class="w-full h-full" viewBox="0 0 160 160">
+                            <circle cx="80" cy="80" r="68" fill="none" stroke="#1f2937" stroke-width="12" />
+                            <circle id="caloriesRing" class="progress-ring-circle" cx="80" cy="80" r="68" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="427.25" stroke-dashoffset="427.25" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="dashRemainingCal" class="text-3xl font-black text-white tracking-tight">2500</span>
+                            <span id="dashRemainingLabel" class="text-xs text-gray-400 font-semibold mt-0.5">سعرة متبقية</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full grid grid-cols-3 gap-2 pt-4 mt-2 border-t border-gray-800 text-center">
+                        <div>
+                            <span class="block text-[11px] text-gray-400">الهدف</span>
+                            <span id="dashTargetCal" class="font-extrabold text-sm text-white">2500</span>
+                        </div>
+                        <div class="border-x border-gray-800">
+                            <span class="block text-[11px] text-gray-400">المستهلك</span>
+                            <span id="dashConsumedCal" class="font-extrabold text-sm text-emerald-400">0</span>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] text-gray-400">النسبة</span>
+                            <span id="dashCalPercent" class="font-extrabold text-sm text-orange-400">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة الماكروز التفصيلية -->
+                <div class="lg:col-span-7 bg-darkcard rounded-2xl border border-gray-800 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h2 class="font-extrabold text-base text-white">توزيع الماكروز اليومي</h2>
+                                <p class="text-xs text-gray-400 mt-0.5">تابع احتياجك الدقيق لبناء العضلات والاستشفاء</p>
+                            </div>
+                            <button onclick="switchTab('nutrition')" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition">
+                                + إضافة وجبة
+                            </button>
+                        </div>
+
+                        <div class="space-y-5">
+                            <!-- البروتين -->
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                                    <span class="flex items-center gap-2 text-emerald-400">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                        البروتين (Protein)
+                                    </span>
+                                    <span><span id="dashProCur" class="text-white">0</span> / <span id="dashProTarget" class="text-gray-400">180</span> جم</span>
+                                </div>
+                                <div class="w-full h-3 bg-gray-800 rounded-full overflow-hidden">
+                                    <div id="dashProBar" class="h-full bg-gradient-to-l from-emerald-400 to-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- الكربوهيدرات -->
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                                    <span class="flex items-center gap-2 text-sky-400">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                                        الكربوهيدرات (Carbs)
+                                    </span>
+                                    <span><span id="dashCarbCur" class="text-white">0</span> / <span id="dashCarbTarget" class="text-gray-400">280</span> جم</span>
+                                </div>
+                                <div class="w-full h-3 bg-gray-800 rounded-full overflow-hidden">
+                                    <div id="dashCarbBar" class="h-full bg-gradient-to-l from-sky-400 to-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- الدهون -->
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                                    <span class="flex items-center gap-2 text-amber-400">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                        الدهون الصحية (Fats)
+                                    </span>
+                                    <span><span id="dashFatCur" class="text-white">0</span> / <span id="dashFatTarget" class="text-gray-400">70</span> جم</span>
+                                </div>
+                                <div class="w-full h-3 bg-gray-800 rounded-full overflow-hidden">
+                                    <div id="dashFatBar" class="h-full bg-gradient-to-l from-amber-400 to-orange-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ملخص سريع لعدد الوجبات -->
+                    <div class="mt-6 pt-4 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+                        <span>الوجبات المسجلة اليوم: <strong id="dashMealsCount" class="text-white">0 وجبات</strong></span>
+                        <button onclick="switchTab('calculator')" class="text-emerald-400 hover:underline font-bold">تعديل الأهداف من الحاسبة ←</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صف الكافيين والماء -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- بطاقة الكافيين -->
+                <div class="bg-darkcard rounded-2xl border border-gray-800 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-lg">
+                                ☕
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-sm text-white">الكافيين اليومي</h3>
+                                <p class="text-[11px] text-gray-400">الحد اليومي الآمن: 400 ملغ</p>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('caffeine')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-amber-400 transition">التفاصيل</button>
+                    </div>
+
+                    <div class="flex items-baseline justify-between mb-2">
+                        <div>
+                            <span id="dashCaffCur" class="text-2xl font-black text-white">0</span>
+                            <span class="text-xs text-gray-400 font-bold">/ 400 ملغ</span>
+                        </div>
+                        <span id="dashCaffStatus" class="text-xs font-bold text-emerald-400">ضمن الحد الآمن</span>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden mb-4">
+                        <div id="dashCaffBar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="quickAddCaffeine('شوت إسبريسو', 65)" class="py-2 px-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-xs font-bold text-gray-200 transition text-center">
+                            + إسبريسو<span class="block text-[10px] text-amber-400">65 ملغ</span>
+                        </button>
+                        <button onclick="quickAddCaffeine('قهوة مقطرة V60', 140)" class="py-2 px-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-xs font-bold text-gray-200 transition text-center">
+                            + V60<span class="block text-[10px] text-amber-400">140 ملغ</span>
+                        </button>
+                        <button onclick="quickAddCaffeine('بري-وورك اوت', 200)" class="py-2 px-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-xs font-bold text-gray-200 transition text-center">
+                            + سكوب طاقة<span class="block text-[10px] text-orange-400">200 ملغ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقة شرب الماء -->
+                <div class="bg-darkcard rounded-2xl border border-gray-800 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold text-lg">
+                                💧
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-sm text-white">الترطيب وشرب الماء</h3>
+                                <p class="text-[11px] text-gray-400">الهدف اليومي: <span id="dashWaterTargetLabel">3.0</span> لتر</p>
+                            </div>
+                        </div>
+                        <button onclick="resetWaterToday()" class="text-[11px] text-gray-500 hover:text-gray-300 transition">تصفير</button>
+                    </div>
+
+                    <div class="flex items-baseline justify-between mb-2">
+                        <div>
+                            <span id="dashWaterCur" class="text-2xl font-black text-white">0.00</span>
+                            <span class="text-xs text-gray-400 font-bold">/ <span id="dashWaterTarget">3.00</span> لتر</span>
+                        </div>
+                        <span id="dashWaterCups" class="text-xs font-bold text-cyan-400">0 أكواب (250 مل)</span>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden mb-4">
+                        <div id="dashWaterBar" class="h-full bg-cyan-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="addWater(250)" class="py-2 px-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-bold text-cyan-300 transition">
+                            + 250 مل<span class="block text-[10px] text-cyan-400/80">كوب ماء</span>
+                        </button>
+                        <button onclick="addWater(500)" class="py-2 px-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-bold text-cyan-300 transition">
+                            + 500 مل<span class="block text-[10px] text-cyan-400/80">قارورة صغيرة</span>
+                        </button>
+                        <button onclick="addWater(1000)" class="py-2 px-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-bold text-cyan-300 transition">
+                            + 1000 مل<span class="block text-[10px] text-cyan-400/80">لتر كامل</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة التمرين اليومي وإدارة اليوم -->
+            <div class="bg-gradient-to-l from-gray-900 via-darkcard to-darkcard rounded-2xl border border-gray-800 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-2xl shrink-0">
+                        🏋️‍♂️
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold text-orange-400 uppercase tracking-wider">حالة التمرين اليوم</span>
+                        <h3 id="dashWorkoutSplit" class="font-extrabold text-base sm:text-lg text-white mt-0.5">جدول اليوم: صدر وتراي (Chest & Triceps)</h3>
+                        <p id="dashWorkoutStats" class="text-xs text-gray-400 mt-1">0 تمارين مسجلة • 0 جولات مكتملة • الحجم التدريبي: 0 كجم</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                    <button onclick="switchTab('workouts')" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-gray-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-500/20 transition text-center">
+                        بدء / تسجيل التمرين
+                    </button>
+                    <button onclick="confirmNewDay()" class="px-4 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs sm:text-sm border border-gray-700 transition">
+                        يوم جديد
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 2. تبويب التغذية والوجبات (NUTRITION & MACROS) -->
+        <!-- =================================================================== -->
+        <section id="tab-nutrition" class="tab-section hidden space-y-6">
+            
+            <!-- شريط علوي مختصر للماكروز داخل التبويب -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-darkcard p-3.5 rounded-xl border border-gray-800">
+                    <span class="text-[11px] text-gray-400 block">السعرات المتبقية</span>
+                    <span id="nutRemCal" class="text-lg font-black text-emerald-400">2500</span>
+                </div>
+                <div class="bg-darkcard p-3.5 rounded-xl border border-gray-800">
+                    <span class="text-[11px] text-gray-400 block">البروتين</span>
+                    <span id="nutProStat" class="text-lg font-black text-white">0 / 180 جم</span>
+                </div>
+                <div class="bg-darkcard p-3.5 rounded-xl border border-gray-800">
+                    <span class="text-[11px] text-gray-400 block">الكربوهيدرات</span>
+                    <span id="nutCarbStat" class="text-lg font-black text-sky-400">0 / 280 جم</span>
+                </div>
+                <div class="bg-darkcard p-3.5 rounded-xl border border-gray-800">
+                    <span class="text-[11px] text-gray-400 block">الدهون</span>
+                    <span id="nutFatStat" class="text-lg font-black text-amber-400">0 / 70 جم</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- قاعدة بيانات أطعمة الرياضيين الجاهزة -->
+                <div class="lg:col-span-7 bg-darkcard rounded-2xl border border-gray-800 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="font-extrabold text-base text-white">أطعمة الرياضيين الشائعة</h2>
+                            <p class="text-xs text-gray-400">اختر الصنف وحدد الكمية لإضافته فورًا</p>
+                        </div>
+                        <input type="text" id="foodSearchInput" oninput="renderFoodDatabase()" placeholder="ابحث عن دجاج، أرز، شوفان..." 
+                            class="px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white focus:border-emerald-500 outline-none w-full sm:w-52">
+                    </div>
+
+                    <div id="foodDatabaseList" class="space-y-2.5 max-h-[420px] overflow-y-auto pl-1">
+                        <!-- تُملأ ديناميكياً -->
+                    </div>
+                </div>
+
+                <!-- نموذج إضافة وجبة مخصصة -->
+                <div class="lg:col-span-5 bg-darkcard rounded-2xl border border-gray-800 p-5 h-fit">
+                    <h2 class="font-extrabold text-base text-white mb-1">إضافة وجبة مخصصة</h2>
+                    <p class="text-xs text-gray-400 mb-4">أدخل القيم الغذائية لأي وجبة خارجية أو وصفة خاصة</p>
+
+                    <form onsubmit="addCustomMeal(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">اسم الوجبة *</label>
+                            <input type="text" id="customMealName" required placeholder="مثال: شاورما دجاج عربي / ساندويتش تونة"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">التصنيف</label>
+                                <select id="customMealCategory" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                                    <option value="فطور">فطور</option>
+                                    <option value="غداء">غداء</option>
+                                    <option value="عشاء">عشاء</option>
+                                    <option value="سناك">سناك</option>
+                                    <option value="مكملات">مكملات</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-emerald-400 mb-1">السعرات (kcal) *</label>
+                                <input type="number" id="customMealCal" required min="0" step="any" placeholder="450"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">بروتين (جم)</label>
+                                <input type="number" id="customMealPro" min="0" step="any" value="0"
+                                    class="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">كارب (جم)</label>
+                                <input type="number" id="customMealCarb" min="0" step="any" value="0"
+                                    class="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">دهون (جم)</label>
+                                <input type="number" id="customMealFat" min="0" step="any" value="0"
+                                    class="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
+                            + تسجيل الوجبة في سجل اليوم
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- سجل الوجبات المسجلة اليوم -->
+            <div class="bg-darkcard rounded-2xl border border-gray-800 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-extrabold text-base text-white">سجل وجبات اليوم</h3>
+                    <span id="mealsLogBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gray-800 text-gray-300">0 وجبات</span>
+                </div>
+                <div id="todayMealsList" class="space-y-2.5">
+                    <!-- تُملأ ديناميكياً -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 3. تبويب الكافيين والترطيب (CAFFEINE & HYDRATION) -->
+        <!-- =================================================================== -->
+        <section id="tab-caffeine" class="tab-section hidden space-y-6">
+            
+            <!-- تنبيه صحي ذكي -->
+            <div id="caffeineAlertBox" class="hidden p-4 rounded-2xl border flex items-start gap-3">
+                <span class="text-xl">⚠️</span>
+                <div>
+                    <h4 id="caffeineAlertTitle" class="font-extrabold text-sm">تنبيه مستوى الكافيين</h4>
+                    <p id="caffeineAlertDesc" class="text-xs mt-0.5 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- أزرار إضافة المشروبات الشائعة -->
+                <div class="lg:col-span-7 bg-darkcard rounded-2xl border border-gray-800 p-5">
+                    <h2 class="font-extrabold text-base text-white mb-1">إضافة سريعة للكافيين ومشروبات الطاقة</h2>
+                    <p class="text-xs text-gray-400 mb-4">اضغط على المشروب لتسجيل جرعة الكافيين بدقة</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="quickAddCaffeine('شوت إسبريسو', 65)" class="p-4 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-amber-500/40 transition flex items-center justify-between text-right group">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">☕</span>
+                                <div>
+                                    <span class="block font-bold text-sm text-white group-hover:text-amber-400 transition">شوت إسبريسو</span>
+                                    <span class="text-[11px] text-gray-400">30 مل مركز</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-extrabold text-xs">65 ملغ</span>
+                        </button>
+
+                        <button onclick="quickAddCaffeine('قهوة مقطرة / V60', 140)" class="p-4 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-amber-500/40 transition flex items-center justify-between text-right group">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🫖</span>
+                                <div>
+                                    <span class="block font-bold text-sm text-white group-hover:text-amber-400 transition">قهوة مقطرة / V60</span>
+                                    <span class="text-[11px] text-gray-400">كوب 250 مل</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-extrabold text-xs">140 ملغ</span>
+                        </button>
+
+                        <button onclick="quickAddCaffeine('أمريكانو (دبل شوت)', 120)" class="p-4 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-amber-500/40 transition flex items-center justify-between text-right group">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🥤</span>
+                                <div>
+                                    <span class="block font-bold text-sm text-white group-hover:text-amber-400 transition">أمريكانو</span>
+                                    <span class="text-[11px] text-gray-400">بارد أو حار</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-extrabold text-xs">120 ملغ</span>
+                        </button>
+
+                        <button onclick="quickAddCaffeine('بري-وورك اوت (Pre-Workout)', 200)" class="p-4 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-orange-500/40 transition flex items-center justify-between text-right group">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">⚡</span>
+                                <div>
+                                    <span class="block font-bold text-sm text-white group-hover:text-orange-400 transition">بري-وورك اوت</span>
+                                    <span class="text-[11px] text-gray-400">سكوب مكمل قبل التمرين</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 font-extrabold text-xs">200 ملغ</span>
+                        </button>
+
+                        <button onclick="quickAddCaffeine('مشروب طاقة (250 مل)', 80)" class="p-4 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-amber-500/40 transition flex items-center justify-between text-right group">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🥫</span>
+                                <div>
+                                    <span class="block font-bold text-sm text-white group-hover:text-amber-400 transition">مشروب طاقة</span>
+                                    <span class="text-[11px] text-gray-400">علبة 250 مل</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-extrabold text-xs">80 ملغ</span>
+                        </button>
+
+                        <button onclick="quickAddCaffeine('شاي أخضر / أحمر', 40)" class="p-4 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-emerald-500/40 transition flex items-center justify-between text-right group">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🍵</span>
+                                <div>
+                                    <span class="block font-bold text-sm text-white group-hover:text-emerald-400 transition">شاي أخضر / أحمر</span>
+                                    <span class="text-[11px] text-gray-400">كوب متوسط</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-extrabold text-xs">40 ملغ</span>
+                        </button>
+                    </div>
+
+                    <!-- كافيين مخصص -->
+                    <form onsubmit="addCustomCaffeine(event)" class="mt-5 pt-4 border-t border-gray-800 flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="customCaffName" required placeholder="اسم المشروب المخصص..." 
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-amber-500 outline-none">
+                        <input type="number" id="customCaffMg" required min="1" max="1000" placeholder="ملغ (مثال: 150)" 
+                            class="w-full sm:w-36 px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-amber-500 outline-none">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-extrabold text-sm transition shrink-0">
+                            + إضافة
+                        </button>
+                    </form>
+                </div>
+
+                <!-- ملخص الكافيين والماء + سجل الجرعات -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-darkcard rounded-2xl border border-gray-800 p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-extrabold text-sm text-white">مؤشر الكافيين التراكمي</h3>
+                            <span id="caffTabTotal" class="font-black text-lg text-amber-400">0 / 400 ملغ</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-gray-800 rounded-full overflow-hidden mb-3">
+                            <div id="caffTabBar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed">
+                            💡 <strong class="text-gray-200">نصيحة للرياضيين:</strong> تناول الكافيين قبل التمرين بـ 30–45 دقيقة يعزز القوة والتركيز، وتجنبه قبل النوم بـ 6 ساعات على الأقل لضمان جودة الاستشفاء العضلي.
+                        </p>
+                    </div>
+
+                    <div class="bg-darkcard rounded-2xl border border-gray-800 p-5">
+                        <h3 class="font-extrabold text-sm text-white mb-3">سجل مشروبات الكافيين اليوم</h3>
+                        <div id="caffeineLogList" class="space-y-2 max-h-60 overflow-y-auto">
+                            <!-- تُملأ ديناميكياً -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 4. تبويب التمارين ومؤقت الراحة (WORKOUTS & REST TIMER) -->
+        <!-- =================================================================== -->
+        <section id="tab-workouts" class="tab-section hidden space-y-6">
+            
+            <!-- مؤقت الراحة الاحترافي بين الجولات -->
+            <div class="bg-gradient-to-l from-gray-900 via-darkcard to-darkcard rounded-2xl border border-orange-500/30 p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-mono font-black text-xl shrink-0">
+                            ⏱️
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-base sm:text-lg text-white">مؤقت الراحة بين الجولات (Rest Timer)</h2>
+                            <p class="text-xs text-gray-400 mt-0.5">يُصدر تنبيهاً صوتياً تلقائياً عند انتهاء وقت الاستشفاء</p>
+                        </div>
+                    </div>
+
+                    <!-- عرض الوقت وأزرار التحكم -->
+                    <div class="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+                        <div class="bg-gray-950 px-6 py-2.5 rounded-2xl border border-gray-800 text-center min-w-[140px]">
+                            <span id="timerDisplay" class="font-mono text-3xl sm:text-4xl font-black text-orange-400 tracking-wider">01:30</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button id="timerToggleBtn" onclick="toggleRestTimer()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs sm:text-sm transition">
+                                ابدأ المؤقت
+                            </button>
+                            <button onclick="resetRestTimer()" class="px-3.5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs sm:text-sm transition">
+                                إعادة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شريط تقدم المؤقت -->
+                <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden my-4">
+                    <div id="timerProgressBar" class="h-full bg-orange-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+
+                <!-- أزرار المدد السريعة -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-gray-400 font-bold ml-1">اختر مدة الراحة:</span>
+                    <button onclick="setRestDuration(45)" class="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-orange-500/20 border border-gray-700 hover:border-orange-500/40 text-xs font-bold text-gray-200 transition">45 ثانية</button>
+                    <button onclick="setRestDuration(60)" class="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-orange-500/20 border border-gray-700 hover:border-orange-500/40 text-xs font-bold text-gray-200 transition">60 ثانية</button>
+                    <button onclick="setRestDuration(90)" class="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-orange-500/20 border border-gray-700 hover:border-orange-500/40 text-xs font-bold text-gray-200 transition">90 ثانية</button>
+                    <button onclick="setRestDuration(120)" class="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-orange-500/20 border border-gray-700 hover:border-orange-500/40 text-xs font-bold text-gray-200 transition">دقيقتان (120ث)</button>
+                    <button onclick="setRestDuration(180)" class="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-orange-500/20 border border-gray-700 hover:border-orange-500/40 text-xs font-bold text-gray-200 transition">3 دقائق (180ث)</button>
+                </div>
+            </div>
+
+            <!-- إعداد جدول اليوم والقوالب الجاهزة -->
+            <div class="bg-darkcard rounded-2xl border border-gray-800 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">اختر عضلة / جدول تمرين اليوم:</label>
+                        <select id="workoutSplitSelect" onchange="changeWorkoutSplit()" class="px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm font-bold text-white focus:border-orange-500 outline-none">
+                            <option value="صدر وتراي (Chest & Triceps)">صدر وتراي (Chest & Triceps)</option>
+                            <option value="ظهر وباي (Back & Biceps)">ظهر وباي (Back & Biceps)</option>
+                            <option value="أرجل وبطات (Legs & Calves)">أرجل وبطات (Legs & Calves)</option>
+                            <option value="أكتاف وبطن (Shoulders & Abs)">أكتاف وبطن (Shoulders & Abs)</option>
+                            <option value="Push (دفع - صدر وأكتاف وتراي)">Push (دفع - صدر وأكتاف وتراي)</option>
+                            <option value="Pull (سحب - ظهر وباي)">Pull (سحب - ظهر وباي)</option>
+                            <option value="Upper Body (علوي كامل)">Upper Body (علوي كامل)</option>
+                            <option value="Lower Body (سفلي كامل)">Lower Body (سفلي كامل)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="loadWorkoutTemplate()" class="px-4 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 font-bold text-xs transition">
+                            ⚡ تعبئة تمارين مقترحة لهذا الجدول
+                        </button>
+                        <div class="px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-800 text-xs font-bold">
+                            الحجم التدريبي: <span id="workoutTotalVolume" class="text-emerald-400 font-black">0</span> كجم
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إضافة تمرين جديد -->
+                <form onsubmit="addExercise(event)" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="newExerciseName" required placeholder="اسم التمرين (مثال: بنش برس مستوي بار / سكوات)" 
+                        class="flex-1 px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-orange-500 outline-none">
+                    <input type="number" id="newExerciseSets" min="1" max="10" value="3" title="عدد الجولات"
+                        class="w-full sm:w-28 px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-orange-500 outline-none" placeholder="الجولات">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-gray-950 font-extrabold text-sm transition shrink-0">
+                        + إضافة تمرين
+                    </button>
+                </form>
+            </div>
+
+            <!-- قائمة تمارين اليوم -->
+            <div id="exercisesContainer" class="space-y-4">
+                <!-- تُملأ ديناميكياً -->
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 5. تبويب الحاسبة الذكية ومتابعة الوزن (CALCULATOR & PROFILE) -->
+        <!-- =================================================================== -->
+        <section id="tab-calculator" class="tab-section hidden space-y-6">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- حاسبة السعرات والماكروز (Mifflin-St Jeor) -->
+                <div class="lg:col-span-7 bg-darkcard rounded-2xl border border-gray-800 p-6">
+                    <div class="mb-5">
+                        <h2 class="font-extrabold text-base sm:text-lg text-white">حاسبة السعرات والماكروز العلمية</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">تعتمد معادلة Mifflin-St Jeor الدقيقة لحساب احتياجك حسب هدفك الرياضي</p>
+                    </div>
+
+                    <form onsubmit="calculateMacros(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الجنس</label>
+                                <select id="calcGender" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                                    <option value="male">ذكر</option>
+                                    <option value="female">أنثى</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">العمر (سنة)</label>
+                                <input type="number" id="calcAge" required min="14" max="90" value="25" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الوزن (كجم)</label>
+                                <input type="number" id="calcWeight" required min="35" max="250" step="0.1" value="78" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الطول (سم)</label>
+                                <input type="number" id="calcHeight" required min="120" max="230" value="176" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">مستوى النشاط الأسبوعي</label>
+                                <select id="calcActivity" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                                    <option value="1.2">خامل (بدون رياضة)</option>
+                                    <option value="1.375">نشاط خفيف (1–3 أيام/أسبوع)</option>
+                                    <option value="1.55" selected>نشاط متوسط (3–5 أيام نادي)</option>
+                                    <option value="1.725">نشاط عالي (6–7 أيام تمرين مكثف)</option>
+                                    <option value="1.9">نشاط رياضي شاق جداً (مرتين يومياً)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-300 mb-1">الهدف التدريبي</label>
+                                <select id="calcGoal" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                                    <option value="cut">تنشيف وحرق دهون (-400 سعرة)</option>
+                                    <option value="maintain">ثبات الوزن (المحافظة)</option>
+                                    <option value="bulk" selected>تضخيم عضلي نظيف (+300 سعرة)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-300 mb-1">نسبة البروتين لكل كجم من وزن الجسم</label>
+                            <select id="calcProteinRatio" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white outline-none">
+                                <option value="1.8">1.8 جم / كجم (ممتاز للمحافظة والبناء)</option>
+                                <option value="2.0" selected>2.0 جم / كجم (المعيار الذهبي للاعبي الحديد)</option>
+                                <option value="2.2">2.2 جم / كجم (مرتفع - مثالي للتنشيف القاسي)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-sm transition">
+                            احسب احتياجي الآن
+                        </button>
+                    </form>
+
+                    <!-- نتيجة الحساب -->
+                    <div id="calcResultCard" class="mt-5 p-4 rounded-2xl bg-gray-900 border border-emerald-500/30">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-gray-400">النتيجة المقترحة لهدفك:</span>
+                            <span id="calcResCalories" class="text-xl font-black text-emerald-400">2750 سعرة</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center mb-4">
+                            <div class="p-2 rounded-xl bg-darkcard border border-gray-800">
+                                <span class="block text-[10px] text-gray-400">بروتين</span>
+                                <span id="calcResPro" class="font-extrabold text-sm text-emerald-400">156 جم</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-darkcard border border-gray-800">
+                                <span class="block text-[10px] text-gray-400">كارب</span>
+                                <span id="calcResCarb" class="font-extrabold text-sm text-sky-400">374 جم</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-darkcard border border-gray-800">
+                                <span class="block text-[10px] text-gray-400">دهون</span>
+                                <span id="calcResFat" class="font-extrabold text-sm text-amber-400">70 جم</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-darkcard border border-gray-800">
+                                <span class="block text-[10px] text-gray-400">الماء</span>
+                                <span id="calcResWater" class="font-extrabold text-sm text-cyan-400">3.1 لتر</span>
+                            </div>
+                        </div>
+                        <button onclick="applyCalculatedGoals()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm transition">
+                            ✓ اعتماد هذه الأرقام كأهدافي اليومية في التطبيق
+                        </button>
+                    </div>
+                </div>
+
+                <!-- سجل متابعة الوزن الأسبوعي + الرسم البياني -->
+                <div class="lg:col-span-5 bg-darkcard rounded-2xl border border-gray-800 p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="font-extrabold text-base text-white mb-1">متابعة تطور الوزن</h2>
+                        <p class="text-xs text-gray-400 mb-4">سجّل وزنك أسبوعياً لمراقبة التقدم</p>
+
+                        <form onsubmit="addWeightEntry(event)" class="flex gap-2 mb-5">
+                            <input type="number" id="newWeightInput" required min="30" max="300" step="0.1" placeholder="الوزن الحالي (كجم)" 
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-sm text-white focus:border-emerald-500 outline-none">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs sm:text-sm transition shrink-0">
+                                تسجيل الوزن
+                            </button>
+                        </form>
+
+                        <!-- رسم بياني SVG لتغير الوزن -->
+                        <div class="bg-gray-950 rounded-xl border border-gray-800 p-3 mb-4">
+                            <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
+                                <span>منحنى تغير الوزن</span>
+                                <span id="weightDiffBadge" class="font-bold text-emerald-400">--</span>
+                            </div>
+                            <svg id="weightChartSvg" class="w-full h-36 overflow-visible" viewBox="0 0 300 110"></svg>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-400 mb-2">آخر القراءات المسجلة:</h3>
+                        <div id="weightHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto">
+                            <!-- تُملأ ديناميكياً -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- شريط التنقل السفلي للجوال (Mobile Bottom Navigation) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-darkcard/95 backdrop-blur-lg border-t border-gray-800 px-2 py-1.5">
+        <div class="grid grid-cols-5 gap-1">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="text-[10px] font-bold">الرئيسية</span>
+            </button>
+            <button onclick="switchTab('nutrition')" data-tab="nutrition" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                <span class="text-[10px] font-bold">التغذية</span>
+            </button>
+            <button onclick="switchTab('caffeine')" data-tab="caffeine" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span class="text-[10px] font-bold">الكافيين</span>
+            </button>
+            <button onclick="switchTab('workouts')" data-tab="workouts" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h2v8H4V8zm14 0h2v8h-2V8zM7 10h10v4H7v-4zM2 10h1v4H2v-4zm19 0h1v4h-1v-4z"></path>
+                </svg>
+                <span class="text-[10px] font-bold">التمارين</span>
+            </button>
+            <button onclick="switchTab('calculator')" data-tab="calculator" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+                <span class="text-[10px] font-bold">الحاسبة</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- نافذة النسخ الاحتياطي وإدارة البيانات -->
+    <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-darkcard border border-gray-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-white">إدارة البيانات والنسخ الاحتياطي</h3>
+                <button onclick="closeBackupModal()" class="text-gray-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+
+            <p class="text-xs text-gray-400 leading-relaxed">
+                يتم حفظ جميع بياناتك تلقائياً على جهازك. يمكنك تصدير نسخة احتياطية بصيغة JSON لنقلها لجهاز آخر أو استعادتها في أي وقت.
+            </p>
+
+            <div class="space-y-2.5">
+                <button onclick="exportBackupJSON()" class="w-full py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-xs sm:text-sm transition">
+                    ⬇️ تصدير نسخة احتياطية (JSON)
+                </button>
+                <label class="w-full py-3 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-200 font-bold text-xs sm:text-sm transition flex items-center justify-center cursor-pointer">
+                    <span>⬆️ استيراد نسخة احتياطية</span>
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+                <button onclick="confirmNewDay(); closeBackupModal();" class="w-full py-3 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 font-bold text-xs sm:text-sm transition">
+                    🔄 أرشفة اليوم وبدء يوم جديد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد بدء يوم جديد -->
+    <div id="newDayModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-darkcard border border-gray-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 class="font-extrabold text-base text-white mb-2">بدء يوم تدريبي جديد؟</h3>
+            <p class="text-xs text-gray-400 leading-relaxed mb-5">
+                سيتم حفظ ملخص اليوم الحالي في الأرشيف، وتصفير عدادات الوجبات والكافيين والماء وجولات التمرين لبدء يوم جديد (مع الاحتفاظ بأهدافك وسجل وزنك).
+            </p>
+            <div class="flex gap-2.5">
+                <button onclick="closeNewDayModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs">إلغاء</button>
+                <button onclick="executeNewDay()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs">نعم، ابدأ يوماً جديداً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-gray-900 border border-emerald-500/40 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toastMsg">تم الحفظ</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. قاعدة بيانات أطعمة الرياضيين الشائعة (لكل 100 جم أو حصة)
+        // =========================================================================
+        const ATHLETE_FOODS = [
+            { id: 'chicken', name: 'صدر دجاج مشوي (بدون جلد)', unit: 'جم', baseAmount: 100, cal: 165, pro: 31, carb: 0, fat: 3.6, cat: 'غداء' },
+            { id: 'rice', name: 'أرز أبيض مطبوخ', unit: 'جم', baseAmount: 100, cal: 130, pro: 2.7, carb: 28, fat: 0.3, cat: 'غداء' },
+            { id: 'egg', name: 'بيضة كاملة مسلوقة (حبة كبيرة)', unit: 'حبة', baseAmount: 1, cal: 72, pro: 6.3, carb: 0.4, fat: 5, cat: 'فطور' },
+            { id: 'eggwhite', name: 'بياض بيض مطبوخ (حبة)', unit: 'حبة', baseAmount: 1, cal: 17, pro: 3.6, carb: 0.2, fat: 0.1, cat: 'فطور' },
+            { id: 'whey', name: 'سكوب واي بروتين (Whey Protein)', unit: 'سكوب', baseAmount: 1, cal: 120, pro: 24, carb: 3, fat: 1.5, cat: 'مكملات' },
+            { id: 'oats', name: 'شوفان كامل الحبة (جاف)', unit: 'جم', baseAmount: 50, cal: 190, pro: 6.5, carb: 34, fat: 3.5, cat: 'فطور' },
+            { id: 'banana', name: 'موزة متوسطة الحجم', unit: 'حبة', baseAmount: 1, cal: 105, pro: 1.3, carb: 27, fat: 0.4, cat: 'سناك' },
+            { id: 'tuna', name: 'علبة تونة بالماء (مصفاة)', unit: 'علبة', baseAmount: 1, cal: 130, pro: 28, carb: 0, fat: 1, cat: 'عشاء' },
+            { id: 'beef', name: 'لحم بقري قليل الدسم مشوي', unit: 'جم', baseAmount: 100, cal: 215, pro: 26, carb: 0, fat: 11, cat: 'غداء' },
+            { id: 'salmon', name: 'سمك سلمون مشوي', unit: 'جم', baseAmount: 100, cal: 208, pro: 20, carb: 0, fat: 13, cat: 'غداء' },
+            { id: 'pb', name: 'زبدة فول سوداني طبيعية (ملعقة كبيرة)', unit: 'ملعقة', baseAmount: 1, cal: 95, pro: 4, carb: 3, fat: 8, cat: 'سناك' },
+            { id: 'milk', name: 'حليب قليل الدسم', unit: 'مل', baseAmount: 200, cal: 100, pro: 7, carb: 10, fat: 3, cat: 'فطور' },
+            { id: 'greek', name: 'زبادي يوناني سادة (علبة 160جم)', unit: 'علبة', baseAmount: 1, cal: 110, pro: 16, carb: 6, fat: 2, cat: 'سناك' },
+            { id: 'sweetpotato', name: 'بطاطا حلوة مشوية', unit: 'جم', baseAmount: 100, cal: 90, pro: 2, carb: 21, fat: 0.1, cat: 'غداء' },
+            { id: 'dates', name: 'تمر سكري / خلاص (3 حبات)', unit: 'حصة', baseAmount: 1, cal: 75, pro: 0.6, carb: 20, fat: 0.1, cat: 'سناك' },
+            { id: 'oliveoil', name: 'زيت زيتون بكر (ملعقة كبيرة)', unit: 'ملعقة', baseAmount: 1, cal: 119, pro: 0, carb: 0, fat: 13.5, cat: 'غداء' }
+        ];
+
+        // قوالب التمارين الجاهزة
+        const WORKOUT_TEMPLATES = {
+            'صدر وتراي (Chest & Triceps)': [
+                { name: 'بنش برس مستوي بالبار (Flat Barbell Bench Press)', sets: 4, reps: 10, weight: 60 },
+                { name: 'تجميع صدر عالي بالدمبل (Incline Dumbbell Press)', sets: 3, reps: 12, weight: 22 },
+                { name: 'تفتيح صدر بالكابل (Cable Crossover)', sets: 3, reps: 15, weight: 15 },
+                { name: 'ترايسبس دفع بالحبل (Tricep Rope Pushdown)', sets: 3, reps: 12, weight: 25 },
+                { name: 'ترايسبس خلف الرأس بالدمبل (Overhead Extension)', sets: 3, reps: 12, weight: 18 }
+            ],
+            'ظهر وباي (Back & Biceps)': [
+                { name: 'سحب علوي واسع (Lat Pulldown)', sets: 4, reps: 12, weight: 55 },
+                { name: 'تجديف بالبار منحني (Barbell Bent-Over Row)', sets: 4, reps: 10, weight: 50 },
+                { name: 'سحب أرضي ضيق (Seated Cable Row)', sets: 3, reps: 12, weight: 50 },
+                { name: 'بايسبس تبادل بالدمبل (Dumbbell Bicep Curls)', sets: 3, reps: 12, weight: 14 },
+                { name: 'بايسبس مطرقة (Hammer Curls)', sets: 3, reps: 12, weight: 14 }
+            ],
+            'أرجل وبطات (Legs & Calves)': [
+                { name: 'سكوات حر بالبار (Barbell Back Squat)', sets: 4, reps: 8, weight: 80 },
+                { name: 'دفع أرجل بالجهاز (Leg Press)', sets: 4, reps: 12, weight: 140 },
+                { name: 'رفرفة أمامي (Leg Extension)', sets: 3, reps: 15, weight: 45 },
+                { name: 'مرجحة خلفي (Lying Leg Curl)', sets: 3, reps: 12, weight: 40 },
+                { name: 'بطات واقف (Standing Calf Raises)', sets: 4, reps: 15, weight: 60 }
+            ],
+            'أكتاف وبطن (Shoulders & Abs)': [
+                { name: 'ضغط أكتاف علوي بالدمبل (Dumbbell Shoulder Press)', sets: 4, reps: 10, weight: 20 },
+                { name: 'رفرفة جانبي بالدمبل (Lateral Raises)', sets: 4, reps: 15, weight: 10 },
+                { name: 'رفرفة خلفي على الجهاز (Rear Delt Fly)', sets: 3, reps: 15, weight: 30 },
+                { name: 'سحب وجه بالحبل (Face Pulls)', sets: 3, reps: 15, weight: 20 },
+                { name: 'طحن بطن بالكابل (Cable Crunches)', sets: 3, reps: 15, weight: 35 }
+            ]
+        };
+
+        // =========================================================================
+        // 2. إدارة حالة التطبيق والتخزين المحلي (LocalStorage)
+        // =========================================================================
+        const STORAGE_KEY = 'athlete_pro_tracker_v1';
+
+        const defaultState = {
+            goals: {
+                calories: 2500,
+                protein: 180,
+                carbs: 280,
+                fats: 70,
+                waterLiters: 3.0,
+                goalLabel: 'تضخيم نظيف'
+            },
+            today: {
+                dateStr: new Date().toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+                meals: [],
+                caffeineLogs: [],
+                waterMl: 0,
+                workoutSplit: 'صدر وتراي (Chest & Triceps)',
+                exercises: []
+            },
+            weightHistory: [
+                { date: 'قبل أسبوعين', weight: 77.2 },
+                { date: 'الأسبوع الماضي', weight: 77.6 },
+                { date: 'اليوم', weight: 78.0 }
+            ],
+            archive: []
+        };
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...defaultState,
+                    ...parsed,
+                    goals: { ...defaultState.goals, ...(parsed.goals || {}) },
+                    today: { ...defaultState.today, ...(parsed.today || {}) }
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Storage error', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 3. التنقل بين التبويبات (Navigation)
+        // =========================================================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            // تحديث أزرار الكمبيوتر
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-gray-950';
+                } else {
+                    btn.className = 'nav-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-gray-400 hover:text-white';
+                }
+            });
+
+            // تحديث أزرار الجوال
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.remove('text-gray-400');
+                    btn.classList.add('text-emerald-400');
+                } else {
+                    btn.classList.remove('text-emerald-400');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+
+            if (tabId === 'calculator') {
+                renderWeightChart();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 4. تحديث واجهة لوحة القيادة (Dashboard Render)
+        // =========================================================================
+        function renderAll() {
+            document.getElementById('currentDateDisplay').textContent = appState.today.dateStr;
+
+            // حساب إجماليات اليوم
+            let totalCal = 0, totalPro = 0, totalCarb = 0, totalFat = 0;
+            appState.today.meals.forEach(m => {
+                totalCal += Number(m.cal) || 0;
+                totalPro += Number(m.pro) || 0;
+                totalCarb += Number(m.carb) || 0;
+                totalFat += Number(m.fat) || 0;
+            });
+
+            totalCal = Math.round(totalCal);
+            totalPro = Math.round(totalPro * 10) / 10;
+            totalCarb = Math.round(totalCarb * 10) / 10;
+            totalFat = Math.round(totalFat * 10) / 10;
+
+            const targetCal = appState.goals.calories;
+            const remCal = targetCal - totalCal;
+            const calPct = Math.min(100, Math.round((totalCal / targetCal) * 100));
+
+            // تحديث الحلقة الدائرية
+            const circle = document.getElementById('caloriesRing');
+            const circumference = 427.25;
+            const offset = circumference - (Math.min(100, (totalCal / targetCal) * 100) / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            circle.style.stroke = remCal < 0 ? '#f97316' : '#10b981';
+
+            document.getElementById('goalTypeBadge').textContent = appState.goals.goalLabel;
+            document.getElementById('dashTargetCal').textContent = targetCal;
+            document.getElementById('dashConsumedCal').textContent = totalCal;
+            document.getElementById('dashCalPercent').textContent = `${Math.round((totalCal / targetCal) * 100)}%`;
+
+            if (remCal >= 0) {
+                document.getElementById('dashRemainingCal').textContent = remCal;
+                document.getElementById('dashRemainingCal').className = 'text-3xl font-black text-white tracking-tight';
+                document.getElementById('dashRemainingLabel').textContent = 'سعرة متبقية';
+            } else {
+                document.getElementById('dashRemainingCal').textContent = `+${Math.abs(remCal)}`;
+                document.getElementById('dashRemainingCal').className = 'text-3xl font-black text-orange-400 tracking-tight';
+                document.getElementById('dashRemainingLabel').textContent = 'فائض عن الهدف';
+            }
+
+            // تحديث الماكروز
+            document.getElementById('dashProCur').textContent = totalPro;
+            document.getElementById('dashProTarget').textContent = appState.goals.protein;
+            document.getElementById('dashProBar').style.width = `${Math.min(100, (totalPro / appState.goals.protein) * 100)}%`;
+
+            document.getElementById('dashCarbCur').textContent = totalCarb;
+            document.getElementById('dashCarbTarget').textContent = appState.goals.carbs;
+            document.getElementById('dashCarbBar').style.width = `${Math.min(100, (totalCarb / appState.goals.carbs) * 100)}%`;
+
+            document.getElementById('dashFatCur').textContent = totalFat;
+            document.getElementById('dashFatTarget').textContent = appState.goals.fats;
+            document.getElementById('dashFatBar').style.width = `${Math.min(100, (totalFat / appState.goals.fats) * 100)}%`;
+
+            document.getElementById('dashMealsCount').textContent = `${appState.today.meals.length} وجبات`;
+
+            // تحديث شريط التغذية المختصر
+            document.getElementById('nutRemCal').textContent = remCal >= 0 ? `${remCal} kcal` : `+${Math.abs(remCal)} kcal`;
+            document.getElementById('nutProStat').textContent = `${totalPro} / ${appState.goals.protein} جم`;
+            document.getElementById('nutCarbStat').textContent = `${totalCarb} / ${appState.goals.carbs} جم`;
+            document.getElementById('nutFatStat').textContent = `${totalFat} / ${appState.goals.fats} جم`;
+
+            // تحديث الكافيين
+            const totalCaff = appState.today.caffeineLogs.reduce((acc, item) => acc + item.mg, 0);
+            const caffPct = Math.min(100, (totalCaff / 400) * 100);
+            document.getElementById('dashCaffCur').textContent = totalCaff;
+            document.getElementById('dashCaffBar').style.width = `${caffPct}%`;
+            document.getElementById('caffTabTotal').textContent = `${totalCaff} / 400 ملغ`;
+            document.getElementById('caffTabBar').style.width = `${caffPct}%`;
+
+            const caffStatus = document.getElementById('dashCaffStatus');
+            const caffBar = document.getElementById('dashCaffBar');
+            const caffTabBar = document.getElementById('caffTabBar');
+            const alertBox = document.getElementById('caffeineAlertBox');
+
+            if (totalCaff > 400) {
+                caffStatus.textContent = '⚠️ تجاوزت الحد الآمن!';
+                caffStatus.className = 'text-xs font-extrabold text-rose-400';
+                caffBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+                caffTabBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+                alertBox.className = 'p-4 rounded-2xl border bg-rose-500/10 border-rose-500/40 text-rose-200 flex items-start gap-3';
+                document.getElementById('caffeineAlertTitle').textContent = 'تحذير: تجاوزت الحد اليومي الآمن للكافيين (400 ملغ)!';
+                document.getElementById('caffeineAlertDesc').textContent = `لقد استهلكت ${totalCaff} ملغ اليوم. يُنصح بالتوقف عن المنبهات لبقية اليوم والإكثار من شرب الماء لتفادي تسارع نبضات القلب أو الأرق.`;
+            } else if (totalCaff >= 300) {
+                caffStatus.textContent = 'اقتربت من الحد الأقصى';
+                caffStatus.className = 'text-xs font-bold text-orange-400';
+                caffBar.className = 'h-full bg-orange-500 rounded-full transition-all duration-500';
+                caffTabBar.className = 'h-full bg-orange-500 rounded-full transition-all duration-500';
+                alertBox.className = 'p-4 rounded-2xl border bg-amber-500/10 border-amber-500/30 text-amber-200 flex items-start gap-3';
+                document.getElementById('caffeineAlertTitle').textContent = 'تنبيه: اقتربت من الحد اليومي الموصى به';
+                document.getElementById('caffeineAlertDesc').textContent = `استهلكت ${totalCaff} ملغ من أصل 400 ملغ. انتبه لموعد نومك قبل تناول أي جرعة إضافية.`;
+            } else {
+                caffStatus.textContent = 'ضمن الحد الآمن';
+                caffStatus.className = 'text-xs font-bold text-emerald-400';
+                caffBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+                caffTabBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+                alertBox.classList.add('hidden');
+            }
+
+            // تحديث الماء
+            const waterL = (appState.today.waterMl / 1000).toFixed(2);
+            const targetWaterL = Number(appState.goals.waterLiters).toFixed(2);
+            const waterPct = Math.min(100, (appState.today.waterMl / (appState.goals.waterLiters * 1000)) * 100);
+            document.getElementById('dashWaterCur').textContent = waterL;
+            document.getElementById('dashWaterTarget').textContent = targetWaterL;
+            document.getElementById('dashWaterTargetLabel').textContent = Number(appState.goals.waterLiters).toFixed(1);
+            document.getElementById('dashWaterCups').textContent = `${Math.round(appState.today.waterMl / 250)} أكواب (250 مل)`;
+            document.getElementById('dashWaterBar').style.width = `${waterPct}%`;
+
+            // تحديث ملخص التمرين في الداشبورد
+            document.getElementById('dashWorkoutSplit').textContent = `جدول اليوم: ${appState.today.workoutSplit}`;
+            document.getElementById('workoutSplitSelect').value = appState.today.workoutSplit;
+            
+            let completedSets = 0;
+            let totalVolume = 0;
+            appState.today.exercises.forEach(ex => {
+                ex.sets.forEach(s => {
+                    if (s.done) {
+                        completedSets++;
+                        totalVolume += (Number(s.reps) || 0) * (Number(s.weight) || 0);
+                    }
+                });
+            });
+            document.getElementById('dashWorkoutStats').textContent = `${appState.today.exercises.length} تمارين مسجلة • ${completedSets} جولات مكتملة • الحجم التدريبي: ${totalVolume.toLocaleString()} كجم`;
+            document.getElementById('workoutTotalVolume').textContent = totalVolume.toLocaleString();
+
+            renderTodayMeals();
+            renderCaffeineLogs();
+            renderExercises();
+            renderWeightHistory();
+        }
+
+        // =========================================================================
+        // 5. وظائف التغذية والوجبات (Nutrition)
+        // =========================================================================
+        function renderFoodDatabase() {
+            const query = (document.getElementById('foodSearchInput').value || '').trim().toLowerCase();
+            const container = document.getElementById('foodDatabaseList');
+            container.innerHTML = '';
+
+            const filtered = ATHLETE_FOODS.filter(f => f.name.toLowerCase().includes(query));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">لا توجد نتائج مطابقة لـ "${query}". يمكنك إضافتها كوجبة مخصصة.</p>`;
+                return;
+            }
+
+            filtered.forEach(food => {
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-xl bg-gray-900/90 border border-gray-800 hover:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+                div.innerHTML = `
+                    <div>
+                        <h4 class="font-bold text-xs sm:text-sm text-white">${food.name}</h4>
+                        <p class="text-[11px] text-gray-400 mt-0.5">
+                            لكل ${food.baseAmount} ${food.unit}: 
+                            <span class="text-emerald-400 font-bold">${food.cal} سعرة</span> • 
+                            بروتين ${food.pro}جم • كارب ${food.carb}جم • دهون ${food.fat}جم
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="number" id="qty-${food.id}" value="${food.baseAmount}" min="0.5" step="any"
+                            class="w-16 px-2 py-1.5 rounded-lg bg-darkcard border border-gray-700 text-xs font-bold text-white text-center outline-none focus:border-emerald-500">
+                        <span class="text-[11px] text-gray-400">${food.unit}</span>
+                        <button onclick="addPresetFood('${food.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs transition">
+                            + أضف
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addPresetFood(foodId) {
+            const food = ATHLETE_FOODS.find(f => f.id === foodId);
+            if (!food) return;
+            const qtyInput = document.getElementById(`qty-${foodId}`);
+            const qty = Math.max(0.1, parseFloat(qtyInput.value) || food.baseAmount);
+            const ratio = qty / food.baseAmount;
+
+            const meal = {
+                id: Date.now(),
+                name: `${food.name} (${qty} ${food.unit})`,
+                category: food.cat,
+                cal: Math.round(food.cal * ratio),
+                pro: Math.round(food.pro * ratio * 10) / 10,
+                carb: Math.round(food.carb * ratio * 10) / 10,
+                fat: Math.round(food.fat * ratio * 10) / 10,
+                time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            appState.today.meals.unshift(meal);
+            saveState();
+            renderAll();
+            showToast(`تمت إضافة: ${meal.name}`);
+        }
+
+        function addCustomMeal(e) {
+            e.preventDefault();
+            const name = document.getElementById('customMealName').value.trim();
+            const category = document.getElementById('customMealCategory').value;
+            const cal = parseFloat(document.getElementById('customMealCal').value) || 0;
+            const pro = parseFloat(document.getElementById('customMealPro').value) || 0;
+            const carb = parseFloat(document.getElementById('customMealCarb').value) || 0;
+            const fat = parseFloat(document.getElementById('customMealFat').value) || 0;
+
+            appState.today.meals.unshift({
+                id: Date.now(),
+                name,
+                category,
+                cal: Math.round(cal),
+                pro,
+                carb,
+                fat,
+                time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            e.target.reset();
+            saveState();
+            renderAll();
+            showToast(`تم تسجيل وجبة: ${name}`);
+        }
+
+        function deleteMeal(id) {
+            appState.today.meals = appState.today.meals.filter(m => m.id !== id);
+            saveState();
+            renderAll();
+            showToast('تم حذف الوجبة');
+        }
+
+        function renderTodayMeals() {
+            const list = document.getElementById('todayMealsList');
+            document.getElementById('mealsLogBadge').textContent = `${appState.today.meals.length} وجبات`;
+
+            if (appState.today.meals.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-xs text-gray-500">لم تقم بتسجيل أي وجبة اليوم بعد. ابدأ بإضافة وجبتك الأولى!</div>`;
+                return;
+            }
+
+            list.innerHTML = '';
+            appState.today.meals.forEach(m => {
+                const row = document.createElement('div');
+                row.className = 'p-3.5 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${m.category}</span>
+                            <span class="font-bold text-xs sm:text-sm text-white">${m.name}</span>
+                            <span class="text-[10px] text-gray-500">${m.time}</span>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-1">
+                            <strong class="text-white">${m.cal} سعرة</strong> • بروتين ${m.pro}جم • كارب ${m.carb}جم • دهون ${m.fat}جم
+                        </p>
+                    </div>
+                    <button onclick="deleteMeal(${m.id})" class="p-2 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition text-xs font-bold">
+                        حذف
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // =========================================================================
+        // 6. وظائف الكافيين والماء (Caffeine & Hydration)
+        // =========================================================================
+        function quickAddCaffeine(name, mg) {
+            const hour = new Date().getHours();
+            appState.today.caffeineLogs.unshift({
+                id: Date.now(),
+                name,
+                mg: Number(mg),
+                time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveState();
+            renderAll();
+
+            if (hour >= 20) {
+                showToast(`تمت إضافة ${name} (${mg} ملغ) — تنبيه: الوقت متأخر وقد يؤثر على نومك!`);
+            } else {
+                showToast(`تمت إضافة ${name} (+${mg} ملغ كافيين)`);
+            }
+        }
+
+        function addCustomCaffeine(e) {
+            e.preventDefault();
+            const name = document.getElementById('customCaffName').value.trim();
+            const mg = parseInt(document.getElementById('customCaffMg').value, 10) || 0;
+            if (!name || mg <= 0) return;
+            quickAddCaffeine(name, mg);
+            e.target.reset();
+        }
+
+        function deleteCaffeineLog(id) {
+            appState.today.caffeineLogs = appState.today.caffeineLogs.filter(c => c.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        function renderCaffeineLogs() {
+            const container = document.getElementById('caffeineLogList');
+            if (appState.today.caffeineLogs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">لا توجد مشروبات كافيين مسجلة اليوم.</p>`;
+                return;
+            }
+            container.innerHTML = '';
+            appState.today.caffeineLogs.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'p-2.5 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-between text-xs';
+                div.innerHTML = `
+                    <div>
+                        <span class="font-bold text-white">${item.name}</span>
+                        <span class="text-gray-500 mr-2">${item.time}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-amber-400">${item.mg} ملغ</span>
+                        <button onclick="deleteCaffeineLog(${item.id})" class="text-gray-500 hover:text-rose-400 px-1">✕</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addWater(ml) {
+            appState.today.waterMl += ml;
+            saveState();
+            renderAll();
+            showToast(`+${ml} مل ماء 💧`);
+        }
+
+        function resetWaterToday() {
+            appState.today.waterMl = 0;
+            saveState();
+            renderAll();
+            showToast('تم تصفير عداد الماء لليوم');
+        }
+
+        // =========================================================================
+        // 7. التمارين ومؤقت الراحة الصوتي (Workouts & Web Audio Timer)
+        // =========================================================================
+        let timerTotalSeconds = 90;
+        let timerRemainingSeconds = 90;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        function formatSeconds(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerUI() {
+            const formatted = formatSeconds(timerRemainingSeconds);
+            document.getElementById('timerDisplay').textContent = formatted;
+            document.getElementById('floatingTimerText').textContent = formatted;
+            const pct = timerTotalSeconds > 0 ? (timerRemainingSeconds / timerTotalSeconds) * 100 : 0;
+            document.getElementById('timerProgressBar').style.width = `${pct}%`;
+        }
+
+        function setRestDuration(seconds) {
+            stopRestTimer();
+            timerTotalSeconds = seconds;
+            timerRemainingSeconds = seconds;
+            updateTimerUI();
+            startRestTimer();
+        }
+
+        function toggleRestTimer() {
+            if (isTimerRunning) {
+                pauseRestTimer();
+            } else {
+                startRestTimer();
+            }
+        }
+
+        function startRestTimer() {
+            if (timerRemainingSeconds <= 0) {
+                timerRemainingSeconds = timerTotalSeconds;
+            }
+            isTimerRunning = true;
+            document.getElementById('timerToggleBtn').textContent = 'إيقاف مؤقت';
+            document.getElementById('timerToggleBtn').className = 'px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-extrabold text-xs sm:text-sm transition';
+            document.getElementById('floatingTimerBar').classList.remove('hidden');
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerRemainingSeconds--;
+                updateTimerUI();
+
+                if (timerRemainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    document.getElementById('timerToggleBtn').textContent = 'ابدأ المؤقت';
+                    document.getElementById('timerToggleBtn').className = 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs sm:text-sm transition';
+                    document.getElementById('floatingTimerBar').classList.add('hidden');
+                    playBeepAlert();
+                    showToast('⏰ انتهى وقت الراحة! ادخل الجولة التالية بقوة 💪');
+                }
+            }, 1000);
+        }
+
+        function pauseRestTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            document.getElementById('timerToggleBtn').textContent = 'استئناف';
+            document.getElementById('timerToggleBtn').className = 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs sm:text-sm transition';
+        }
+
+        function stopRestTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            document.getElementById('timerToggleBtn').textContent = 'ابدأ المؤقت';
+            document.getElementById('timerToggleBtn').className = 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-extrabold text-xs sm:text-sm transition';
+            document.getElementById('floatingTimerBar').classList.add('hidden');
+        }
+
+        function resetRestTimer() {
+            stopRestTimer();
+            timerRemainingSeconds = timerTotalSeconds;
+            updateTimerUI();
+        }
+
+        // تنبيه صوتي نقي باستخدام Web Audio API بدون ملفات خارجية
+        function playBeepAlert() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const notes = [880, 1100, 1320];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
+                    gain.gain.setValueAtTime(0.25, ctx.currentTime + idx * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.16);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.18);
+                    osc.stop(ctx.currentTime + idx * 0.18 + 0.17);
+                });
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function changeWorkoutSplit() {
+            appState.today.workoutSplit = document.getElementById('workoutSplitSelect').value;
+            saveState();
+            renderAll();
+        }
+
+        function loadWorkoutTemplate() {
+            const split = appState.today.workoutSplit;
+            const template = WORKOUT_TEMPLATES[split] || WORKOUT_TEMPLATES['صدر وتراي (Chest & Triceps)'];
+            
+            template.forEach(item => {
+                const setsArr = [];
+                for (let i = 0; i < item.sets; i++) {
+                    setsArr.push({ reps: item.reps, weight: item.weight, done: false });
+                }
+                appState.today.exercises.push({
+                    id: Date.now() + Math.random(),
+                    name: item.name,
+                    sets: setsArr
+                });
+            });
+
+            saveState();
+            renderAll();
+            showToast(`تمت إضافة تمارين: ${split}`);
+        }
+
+        function addExercise(e) {
+            e.preventDefault();
+            const name = document.getElementById('newExerciseName').value.trim();
+            const setsCount = Math.min(10, Math.max(1, parseInt(document.getElementById('newExerciseSets').value, 10) || 3));
+            
+            const setsArr = [];
+            for (let i = 0; i < setsCount; i++) {
+                setsArr.push({ reps: 10, weight: 20, done: false });
+            }
+
+            appState.today.exercises.push({
+                id: Date.now(),
+                name,
+                sets: setsArr
+            });
+
+            e.target.reset();
+            document.getElementById('newExerciseSets').value = 3;
+            saveState();
+            renderAll();
+            showToast(`تمت إضافة تمرين: ${name}`);
+        }
+
+        function updateSetVal(exId, setIdx, field, val) {
+            const ex = appState.today.exercises.find(x => x.id === exId);
+            if (!ex || !ex.sets[setIdx]) return;
+            ex.sets[setIdx][field] = parseFloat(val) || 0;
+            saveState();
+            renderAll();
+        }
+
+        function toggleSetDone(exId, setIdx) {
+            const ex = appState.today.exercises.find(x => x.id === exId);
+            if (!ex || !ex.sets[setIdx]) return;
+            ex.sets[setIdx].done = !ex.sets[setIdx].done;
+            saveState();
+            renderAll();
+            if (ex.sets[setIdx].done) {
+                showToast('عاااش! جولة مكتملة 💪 (يمكنك بدء مؤقت الراحة)');
+            }
+        }
+
+        function addSetToExercise(exId) {
+            const ex = appState.today.exercises.find(x => x.id === exId);
+            if (!ex) return;
+            const lastSet = ex.sets[ex.sets.length - 1] || { reps: 10, weight: 20 };
+            ex.sets.push({ reps: lastSet.reps, weight: lastSet.weight, done: false });
+            saveState();
+            renderAll();
+        }
+
+        function deleteExercise(exId) {
+            appState.today.exercises = appState.today.exercises.filter(x => x.id !== exId);
+            saveState();
+            renderAll();
+        }
+
+        function renderExercises() {
+            const container = document.getElementById('exercisesContainer');
+            if (appState.today.exercises.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-darkcard rounded-2xl border border-gray-800 p-8 text-center">
+                        <p class="text-sm font-bold text-gray-300 mb-1">لا توجد تمارين مضافة لليوم بعد</p>
+                        <p class="text-xs text-gray-500">أضف تمارينك يدوياً بالأعلى أو اضغط على زر "تعبئة تمارين مقترحة" للبدء فوراً.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            appState.today.exercises.forEach(ex => {
+                const card = document.createElement('div');
+                card.className = 'bg-darkcard rounded-2xl border border-gray-800 p-4 sm:p-5';
+                
+                let setsHtml = '';
+                ex.sets.forEach((s, idx) => {
+                    setsHtml += `
+                        <div class="grid grid-cols-12 gap-2 items-center p-2 rounded-xl ${s.done ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-gray-900 border border-gray-800'}">
+                            <div class="col-span-2 text-center font-extrabold text-xs ${s.done ? 'text-emerald-400' : 'text-gray-400'}">
+                                جولة ${idx + 1}
+                            </div>
+                            <div class="col-span-4 flex items-center gap-1">
+                                <input type="number" value="${s.weight}" onchange="updateSetVal(${ex.id}, ${idx}, 'weight', this.value)"
+                                    class="w-full px-2 py-1.5 rounded-lg bg-darkcard border border-gray-700 text-xs font-bold text-white text-center outline-none">
+                                <span class="text-[10px] text-gray-400 shrink-0">كجم</span>
+                            </div>
+                            <div class="col-span-4 flex items-center gap-1">
+                                <input type="number" value="${s.reps}" onchange="updateSetVal(${ex.id}, ${idx}, 'reps', this.value)"
+                                    class="w-full px-2 py-1.5 rounded-lg bg-darkcard border border-gray-700 text-xs font-bold text-white text-center outline-none">
+                                <span class="text-[10px] text-gray-400 shrink-0">عدّات</span>
+                            </div>
+                            <div class="col-span-2 flex justify-center">
+                                <button onclick="toggleSetDone(${ex.id}, ${idx})" 
+                                    class="w-8 h-8 rounded-lg font-extrabold text-xs transition flex items-center justify-center ${s.done ? 'bg-emerald-500 text-gray-950' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}">
+                                    ✓
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="font-extrabold text-sm sm:text-base text-white">${ex.name}</h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="addSetToExercise(${ex.id})" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-emerald-400 text-xs font-bold transition">+ جولة</button>
+                            <button onclick="deleteExercise(${ex.id})" class="px-2 py-1 rounded-lg text-gray-500 hover:text-rose-400 text-xs font-bold transition">حذف</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        ${setsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // 8. الحاسبة العلمية ومتابعة الوزن (Calculator & Weight Chart)
+        // =========================================================================
+        let lastCalculated = {
+            calories: 2750,
+            protein: 156,
+            carbs: 374,
+            fats: 70,
+            waterLiters: 3.1,
+            goalLabel: 'تضخيم نظيف'
+        };
+
+        function calculateMacros(e) {
+            if (e) e.preventDefault();
+            const gender = document.getElementById('calcGender').value;
+            const age = parseFloat(document.getElementById('calcAge').value) || 25;
+            const weight = parseFloat(document.getElementById('calcWeight').value) || 75;
+            const height = parseFloat(document.getElementById('calcHeight').value) || 175;
+            const activity = parseFloat(document.getElementById('calcActivity').value) || 1.55;
+            const goal = document.getElementById('calcGoal').value;
+            const proRatio = parseFloat(document.getElementById('calcProteinRatio').value) || 2.0;
+
+            // معادلة Mifflin-St Jeor
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            bmr += (gender === 'male') ? 5 : -161;
+
+            let tdee = bmr * activity;
+            let goalLabel = 'ثبات الوزن';
+
+            if (goal === 'cut') {
+                tdee -= 400;
+                goalLabel = 'تنشيف وحرق دهون';
+            } else if (goal === 'bulk') {
+                tdee += 300;
+                goalLabel = 'تضخيم نظيف';
+            }
+
+            const targetCal = Math.max(1200, Math.round(tdee));
+            const proteinGrams = Math.round(weight * proRatio);
+            const fatGrams = Math.round((targetCal * 0.25) / 9);
+            const remainingCalForCarbs = Math.max(0, targetCal - (proteinGrams * 4) - (fatGrams * 9));
+            const carbGrams = Math.round(remainingCalForCarbs / 4);
+            const waterLiters = Math.round((weight * 0.04) * 10) / 10;
+
+            lastCalculated = {
+                calories: targetCal,
+                protein: proteinGrams,
+                carbs: carbGrams,
+                fats: fatGrams,
+                waterLiters,
+                goalLabel
+            };
+
+            document.getElementById('calcResCalories').textContent = `${targetCal} سعرة`;
+            document.getElementById('calcResPro').textContent = `${proteinGrams} جم`;
+            document.getElementById('calcResCarb').textContent = `${carbGrams} جم`;
+            document.getElementById('calcResFat').textContent = `${fatGrams} جم`;
+            document.getElementById('calcResWater').textContent = `${waterLiters} لتر`;
+        }
+
+        function applyCalculatedGoals() {
+            appState.goals = { ...lastCalculated };
+            saveState();
+            renderAll();
+            showToast('تم تحديث أهدافك اليومية بنجاح! 🎯');
+        }
+
+        function addWeightEntry(e) {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById('newWeightInput').value);
+            if (!val || val <= 0) return;
+
+            const todayShort = new Date().toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' });
+            appState.weightHistory.push({ date: todayShort, weight: val });
+            if (appState.weightHistory.length > 15) {
+                appState.weightHistory.shift();
+            }
+
+            e.target.reset();
+            saveState();
+            renderWeightHistory();
+            renderWeightChart();
+            showToast(`تم تسجيل الوزن الجديد: ${val} كجم`);
+        }
+
+        function renderWeightHistory() {
+            const list = document.getElementById('weightHistoryList');
+            list.innerHTML = '';
+            const reversed = [...appState.weightHistory].reverse();
+            reversed.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-gray-900 border border-gray-800';
+                row.innerHTML = `
+                    <span class="text-gray-400">${item.date}</span>
+                    <span class="font-extrabold text-white">${item.weight} كجم</span>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function renderWeightChart() {
+            const svg = document.getElementById('weightChartSvg');
+            const data = appState.weightHistory;
+            if (!data || data.length === 0) return;
+
+            const first = data[0].weight;
+            const last = data[data.length - 1].weight;
+            const diff = Math.round((last - first) * 10) / 10;
+            const badge = document.getElementById('weightDiffBadge');
+            badge.textContent = diff === 0 ? 'ثابت (0 كجم)' : (diff > 0 ? `+${diff} كجم` : `${diff} كجم`);
+
+            if (data.length === 1) {
+                svg.innerHTML = `<circle cx="150" cy="55" r="5" fill="#10b981" /><text x="150" y="40" fill="#fff" font-size="11" text-anchor="middle">${last} كجم</text>`;
+                return;
+            }
+
+            const weights = data.map(d => d.weight);
+            const minW = Math.min(...weights) - 1;
+            const maxW = Math.max(...weights) + 1;
+            const range = maxW - minW || 1;
+
+            const width = 280;
+            const height = 80;
+            const padX = 10;
+            const padY = 15;
+
+            const points = data.map((d, idx) => {
+                const x = padX + (idx / (data.length - 1)) * width;
+                const y = padY + height - ((d.weight - minW) / range) * height;
+                return { x, y, w: d.weight };
+            });
+
+            const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+
+            let circlesHtml = '';
+            points.forEach((p, idx) => {
+                circlesHtml += `
+                    <circle cx="${p.x}" cy="${p.y}" r="4" fill="#10b981" stroke="#090d16" stroke-width="1.5" />
+                    <text x="${p.x}" y="${p.y - 8}" fill="#d1d5db" font-size="9" font-weight="bold" text-anchor="middle">${p.w}</text>
+                `;
+            });
+
+            svg.innerHTML = `
+                <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+                ${circlesHtml}
+            `;
+        }
+
+        // =========================================================================
+        // 9. المشاركة والنسخ الاحتياطي وإدارة اليوم الجديد
+        // =========================================================================
+        function shareDailySummary() {
+            let totalCal = 0, totalPro = 0, totalCarb = 0, totalFat = 0;
+            appState.today.meals.forEach(m => {
+                totalCal += m.cal; totalPro += m.pro; totalCarb += m.carb; totalFat += m.fat;
+            });
+            const totalCaff = appState.today.caffeineLogs.reduce((a, b) => a + b.mg, 0);
+            const waterL = (appState.today.waterMl / 1000).toFixed(2);
+
+            const summary = `🔥 ملخص إنجازي الرياضي اليوم (${appState.today.dateStr}):\n` +
+                            `🍽️ السعرات: ${Math.round(totalCal)} / ${appState.goals.calories} سعرة\n` +
+                            `🥩 الماكروز: بروتين ${Math.round(totalPro)}جم | كارب ${Math.round(totalCarb)}جم | دهون ${Math.round(totalFat)}جم\n` +
+                            `☕ الكافيين: ${totalCaff} / 400 ملغ\n` +
+                            `💧 الماء: ${waterL} / ${appState.goals.waterLiters} لتر\n` +
+                            `🏋️‍♂️ التمرين: ${appState.today.workoutSplit} (${appState.today.exercises.length} تمارين)`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = summary;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ ملخص إنجازك اليومي! الصقه في واتساب أو تيليجرام 📋');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function openBackupModal() {
+            document.getElementById('backupModal').classList.remove('hidden');
+        }
+        function closeBackupModal() {
+            document.getElementById('backupModal').classList.add('hidden');
+        }
+
+        function exportBackupJSON() {
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute('href', dataStr);
+            a.setAttribute('download', `athlete_backup_${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('تم تنزيل ملف النسخة الاحتياطية بنجاح');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.goals && imported.today) {
+                        appState = imported;
+                        saveState();
+                        renderAll();
+                        closeBackupModal();
+                        showToast('تمت استعادة البيانات بنجاح!');
+                    } else {
+                        showToast('ملف النسخة الاحتياطية غير صالح');
+                    }
+                } catch (err) {
+                    showToast('حدث خطأ أثناء قراءة الملف');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmNewDay() {
+            document.getElementById('newDayModal').classList.remove('hidden');
+        }
+        function closeNewDayModal() {
+            document.getElementById('newDayModal').classList.add('hidden');
+        }
+
+        function executeNewDay() {
+            appState.archive.push({ ...appState.today });
+            appState.today = {
+                dateStr: new Date().toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+                meals: [],
+                caffeineLogs: [],
+                waterMl: 0,
+                workoutSplit: appState.today.workoutSplit,
+                exercises: appState.today.exercises.map(ex => ({
+                    ...ex,
+                    sets: ex.sets.map(s => ({ ...s, done: false }))
+                }))
+            };
+            saveState();
+            renderAll();
+            closeNewDayModal();
+            showToast('تم تصفير العدادات وبدء يوم جديد بنشاط! 🌅');
+        }
+
+        // =========================================================================
+        // 10. التهيئة عند التشغيل
+        // =========================================================================
+        window.onload = function() {
+            renderFoodDatabase();
+            calculateMacros(null);
+            updateTimerUI();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
